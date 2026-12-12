@@ -1,0 +1,60 @@
+<%- include('header', { title: 'Task Manager' }) %>
+<main>
+  <h1 id="app-heading">TaskTracker</h1>
+  <p class="credit">Nashama Asim · FA23BDS056</p>
+
+  <section class="panel" aria-labelledby="add-heading">
+    <h2 id="add-heading">Add a task</h2>
+    <% if (added) { %><p id="success-msg" class="success" role="status">Task added successfully</p><% } %>
+    <% if (typeof error === 'string') { %><p id="error-msg" class="error" role="alert"><%= error %></p><% } %>
+    <form id="add-form" class="fields" method="post" action="/add">
+      <label class="grow">Title <input id="title" name="title"></label>
+      <label class="grow">Description <input id="description" name="description" maxlength="500"></label>
+      <label>Priority
+        <select id="priority" name="priority">
+          <% for (const priority of priorities) { %>
+            <option <%= priority === 'Medium' ? 'selected' : '' %>><%= priority %></option>
+          <% } %>
+        </select>
+      </label>
+      <button id="add-btn" type="submit">Add task</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="list-heading">
+    <h2 id="list-heading">Tasks</h2>
+    <form class="fields" method="get" action="/">
+      <label class="grow">Search tasks <input id="search" name="q" maxlength="100" value="<%= q %>"></label>
+      <button id="search-btn" type="submit">Search</button>
+      <% if (q) { %><a href="/">Clear search</a><% } %>
+    </form>
+    <p><%= q ? 'Matching tasks' : 'Total tasks' %> · <span id="task-count"><%= tasks.length %></span></p>
+    <% if (!tasks.length) { %>
+      <p id="no-tasks">No tasks found</p>
+    <% } else { %>
+      <div class="table-wrap">
+        <table id="task-table">
+          <thead><tr><th>Title</th><th>Description</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          <% for (const task of tasks) { %>
+            <tr class="task-row">
+              <td class="task-title"><%= task.title %></td>
+              <td class="task-desc"><%= task.description %></td>
+              <td class="task-priority"><%= task.priority %></td>
+              <td class="task-status"><%= task.completed ? 'Completed' : 'Pending' %></td>
+              <td><div class="actions">
+                <% if (!task.completed) { %>
+                  <form method="post" action="/complete/<%= task.id %>"><button class="complete-btn secondary">Complete</button></form>
+                <% } %>
+                <form method="post" action="/delete/<%= task.id %>"><button class="delete-btn secondary">Delete</button></form>
+              </div></td>
+            </tr>
+          <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+</main>
+</body>
+</html>

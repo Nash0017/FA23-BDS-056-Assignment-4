@@ -1,0 +1,30 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: tasksdb
+      MYSQL_USER: tasktracker
+      MYSQL_PASSWORD: ${TASKTRACKER_DB_PASSWORD:?Set TASKTRACKER_DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    command: ["--innodb-buffer-pool-size=64M", "--performance-schema=OFF", "--max-connections=30"]
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u \"$$MYSQL_USER\" -D \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: tasktracker
+      DB_PASSWORD: ${TASKTRACKER_DB_PASSWORD:?Set TASKTRACKER_DB_PASSWORD}
+      DB_NAME: tasksdb
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dbdata:
