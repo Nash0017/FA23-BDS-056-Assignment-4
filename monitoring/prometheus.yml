@@ -32,7 +32,7 @@ scrape_configs:
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: blackbox:9115
+        replacement: '172.31.3.224:9115'
 
   - job_name: database-tcp
     metrics_path: /probe

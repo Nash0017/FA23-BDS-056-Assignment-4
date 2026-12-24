@@ -29,6 +29,10 @@ services:
   blackbox:
     image: prom/blackbox-exporter:v0.27.0
     restart: unless-stopped
+    network_mode: host
+    command:
+      - --config.file=/etc/blackbox_exporter/config.yml
+      - --web.listen-address=172.31.3.224:9115
 
   grafana:
     image: grafana/grafana:12.3.1
