@@ -12,6 +12,9 @@ pipeline {
     stage('Checkout') {
       steps {
         checkout scm
+        script {
+          env.GIT_COMMIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+        }
       }
     }
 
@@ -23,6 +26,8 @@ pipeline {
         sh '''
           set -eu
           test -n "$IMAGE_REPOSITORY"
+          export BUILDX_CONFIG="$(mktemp -d)"
+          trap 'rm -rf "$BUILDX_CONFIG"' EXIT
           docker build --pull -t "$RELEASE_IMAGE" .
           docker push "$RELEASE_IMAGE"
         '''
