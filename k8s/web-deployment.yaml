@@ -21,7 +21,7 @@ spec:
               app: tasktracker
       containers:
         - name: web
-          image: ${WEB_IMAGE}
+          image: docker.io/nash0017/fa23-bds-056-assignment-4:20e76f82c9117567b498338fba6a0c7fdff85742
           ports:
             - name: http
               containerPort: 3000
