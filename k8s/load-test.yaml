@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tasktracker-load
+  namespace: tasktracker
+spec:
+  activeDeadlineSeconds: 420
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: load
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - |
+              for worker in $(seq 1 24); do
+                (while true; do wget -q -O /dev/null -T 8 http://tasktracker:3000/; done) &
+              done
+              wait
+          resources:
+            requests:
+              cpu: 75m
+              memory: 32Mi
+            limits:
+              cpu: 400m
+              memory: 96Mi

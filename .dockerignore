@@ -1,4 +1,5 @@
-node_modules
 .git
-.env
-tests
+node_modules
+k8s
+monitoring
+ops

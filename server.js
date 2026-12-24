@@ -1,5 +1,14 @@
 const express = require('express');
 const mysql = require('mysql2/promise');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const delayText = readFileSync(join(__dirname, 'RESPONSE_DELAY'), 'utf8').trim();
+const responseDelay = Number(delayText);
+if (!/^\d+(\.\d+)?$/.test(delayText) || responseDelay > 5) {
+  throw new Error('RESPONSE_DELAY must be a number between 0 and 5 seconds');
+}
 
 const app = express();
 const pool = mysql.createPool({
@@ -20,6 +29,7 @@ function cleanText(value) {
 }
 
 app.get('/', async (req, res) => {
+  if (responseDelay > 0) await delay(responseDelay * 1000);
   const q = cleanText(req.query.q).slice(0, 100);
   const [tasks] = await pool.execute(
     'SELECT * FROM tasks WHERE LOCATE(?, title) > 0 ORDER BY id DESC', [q]

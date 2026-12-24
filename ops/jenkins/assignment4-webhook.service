@@ -1,0 +1,18 @@
+[Unit]
+Description=Assignment 4 GitHub push receiver
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/assignment4/ops/jenkins
+ExecStart=/usr/bin/python3 /opt/assignment4/ops/jenkins/webhook.py
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

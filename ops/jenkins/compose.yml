@@ -1,0 +1,26 @@
+services:
+  jenkins:
+    build:
+      context: .
+      args:
+        KUBECTL_VERSION: "${KUBECTL_VERSION}"
+    restart: unless-stopped
+    network_mode: host
+    group_add:
+      - "${DOCKER_GID}"
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Xmx1536m"
+      JENKINS_OPTS: "--httpListenAddress=127.0.0.1 --httpPort=8080"
+      CASC_JENKINS_CONFIG: /opt/jenkins/jenkins.yml
+      IMAGE_REPOSITORY: "${IMAGE_REPOSITORY}"
+      KUBECONFIG: /run/secrets/kubeconfig
+    volumes:
+      - home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./jenkins.yml:/opt/jenkins/jenkins.yml:ro
+      - ./runtime:/run/secrets:ro
+      - ./runtime/docker:/var/jenkins_home/.docker:ro
+      - ./runtime/ssh:/var/jenkins_home/.ssh:ro
+
+volumes:
+  home:
