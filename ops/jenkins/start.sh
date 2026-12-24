@@ -9,7 +9,7 @@ test -s runtime/ssh/known_hosts
 
 for name in jenkins-admin webhook-secret; do
   if [ ! -s "runtime/$name" ]; then
-    openssl rand -hex 24 > "runtime/$name"
+    printf '%s' "$(openssl rand -hex 24)" > "runtime/$name"
     chown 1000:1000 "runtime/$name"
     chmod 0600 "runtime/$name"
   fi
